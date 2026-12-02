@@ -44,7 +44,7 @@ footer a{color:var(--accent);font-weight:600;text-decoration:none}
 <div class="row"><button id="copy" class="off">Nusxalash</button><a id="send" class="off" href="#" target="_blank" rel="noopener">Telegramga yuborish</a></div>
 </div>
 <script>
-var PHONE="+99891295445";
+var TELEGRAM="axror_700";
 var CUR="$";
 /* Google Sheets "CSV" havolasini shu yerga qo‘ying. Bo‘sh bo‘lsa pastdagi ro‘yxat ishlaydi. */
 var SHEET_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vRLDHz43D8oTW5Ug07hyjXR_svsUTZWm9KOvzVDl_ejkOT0-USvWAS5j-V_d2jLiQvzQ7XmjY3auvmt/pub?output=csv";
@@ -82,7 +82,7 @@ items.forEach(function(i,k){var e=document.getElementById("q"+k);if(e)e.textCont
 var m=message(),send=document.getElementById("send"),copy=document.getElementById("copy");
 document.getElementById("sum").textContent=m?m.replace("Assalomu alaykum! Buyurtma bermoqchiman:\n",""):"Hali hech narsa tanlanmagan";
 send.classList.toggle("off",!m);copy.classList.toggle("off",!m);
-send.href=m?"https://t.me/"+PHONE+"?text="+encodeURIComponent(m):"#";
+send.href=m?"https://t.me/"+TELEGRAM+"?text="+encodeURIComponent(m):"#";
 }
 document.getElementById("copy").addEventListener("click",function(){
 var m=message(),btn=this;
