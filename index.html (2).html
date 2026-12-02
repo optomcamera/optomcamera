@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hikvision kameralar</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#14181f;--muted:#5b6574;--accent:#d7141a;--border:#e2e5ea;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101319;--card:#1a1f28;--text:#eef0f4;--muted:#9aa4b2;--border:#2a313d}}
+:root[data-theme="dark"]{--bg:#101319;--card:#1a1f28;--text:#eef0f4;--muted:#9aa4b2;--border:#2a313d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding-bottom:150px}
+header{padding:40px 20px 24px;text-align:center}
+h1{margin:0 0 8px;font-size:28px}
+header p{margin:0;color:var(--muted)}
+main{max-width:960px;margin:0 auto;padding:0 16px 32px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card svg{width:100%;height:110px;color:var(--accent)}
+.card h2{margin:0;font-size:20px}
+.price{color:var(--muted);font-size:15px}
+.qty{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:auto}
+.qty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:22px;cursor:pointer}
+.qty span{min-width:32px;text-align:center;font-size:20px;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;max-width:100%}
+.sum{font-size:14px;color:var(--muted);text-align:center;white-space:pre-line}
+.row{display:flex;gap:8px;max-width:960px;margin:0 auto;width:100%}
+.row button,.row a{flex:1;text-align:center;padding:13px 8px;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;border:0}
+#send{background:var(--accent);color:#fff}
+#copy{background:var(--bg);color:var(--text);border:1px solid var(--border)}
+.off{opacity:.45;pointer-events:none}
+footer{text-align:center;padding:8px 16px;color:var(--muted)}
+footer a{color:var(--accent);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Hikvision kuzatuv kameralari</h1>
+<p>Kerakli kameralar sonini tanlang va Telegram orqali buyurtma bering.</p>
+</header>
+<main id="list"></main>
+<footer>Aloqa: <a href="tel:+99891295445">+998 91 295 445</a></footer>
+<div class="bar">
+<div class="sum" id="sum">Hali hech narsa tanlanmagan</div>
+<div class="row"><button id="copy" class="off">Nusxalash</button><a id="send" class="off" href="#" target="_blank" rel="noopener">Telegramga yuborish</a></div>
+</div>
+<script>
+var PHONE="+99891295445";
+var CUR="$";
+/* Google Sheets "CSV" havolasini shu yerga qo‘ying. Bo‘sh bo‘lsa pastdagi ro‘yxat ishlaydi. */
+var SHEET_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vRLDHz43D8oTW5Ug07hyjXR_svsUTZWm9KOvzVDl_ejkOT0-USvWAS5j-V_d2jLiQvzQ7XmjY3auvmt/pub?output=csv";
+var items=[{n:"Hikvision",price:25},{n:"Hikvision 5",price:32},{n:"Hikvision ultra",price:27}];
+var qty=[];
+var icon='<svg viewBox="0 0 200 110" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="30" width="110" height="42" rx="10"/><circle cx="90" cy="51" r="14"/><path d="M140 44l32-12v38l-32-12M70 72v20h40"/></svg>';
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var list=document.getElementById("list");
+function render(){
+qty=items.map(function(){return 0});
+list.innerHTML=items.map(function(i,k){
+var pic=i.img?'<img src="'+esc(i.img)+'" alt="'+esc(i.n)+'" style="width:100%;height:110px;object-fit:contain;border-radius:8px">':icon;
+return '<div class="card">'+pic+'<h2>'+esc(i.n)+'</h2><div class="price">'+(i.price?'Narxi: '+fmt(i.price)+' '+CUR:'Narxi: so‘rang')+'</div><div class="qty"><button data-k="'+k+'" data-d="-1" aria-label="Kamaytirish">−</button><span id="q'+k+'">0</span><button data-k="'+k+'" data-d="1" aria-label="Ko‘paytirish">+</button></div></div>';
+}).join("");
+update();
+}
+list.addEventListener("click",function(e){
+var b=e.target.closest("button");if(!b)return;
+var k=+b.dataset.k;qty[k]=Math.max(0,Math.min(99,qty[k]+ +b.dataset.d));update();
+});
+function message(){
+var lines=[],total=0,priced=true;
+items.forEach(function(i,k){if(qty[k]){
+var s=(lines.length+1)+") "+i.n+" — "+qty[k]+" ta";
+if(i.price){s+=" ("+fmt(i.price*qty[k])+" "+CUR+")";total+=i.price*qty[k]}else priced=false;
+lines.push(s)}});
+if(!lines.length)return "";
+var t="Assalomu alaykum! Buyurtma bermoqchiman:\n"+lines.join("\n");
+if(total&&priced)t+="\nJami: "+fmt(total)+" "+CUR;
+return t;
+}
+function update(){
+items.forEach(function(i,k){var e=document.getElementById("q"+k);if(e)e.textContent=qty[k]});
+var m=message(),send=document.getElementById("send"),copy=document.getElementById("copy");
+document.getElementById("sum").textContent=m?m.replace("Assalomu alaykum! Buyurtma bermoqchiman:\n",""):"Hali hech narsa tanlanmagan";
+send.classList.toggle("off",!m);copy.classList.toggle("off",!m);
+send.href=m?"https://t.me/"+PHONE+"?text="+encodeURIComponent(m):"#";
+}
+document.getElementById("copy").addEventListener("click",function(){
+var m=message(),btn=this;
+function done(){btn.textContent="Nusxalandi ✓";setTimeout(function(){btn.textContent="Nusxalash"},1500)}
+try{navigator.clipboard.writeText(m).then(done,function(){})}catch(e){}
+});
+function parseCSV(t){var rows=[],r=[],c="",q=false;for(var i=0;i<t.length;i++){var ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=""}else if(ch=='\n'){r.push(c);rows.push(r);r=[];c=""}else if(ch!='\r')c+=ch}r.push(c);rows.push(r);return rows}
+render();
+if(SHEET_URL){
+fetch(SHEET_URL).then(function(r){return r.text()}).then(function(t){
+var rows=parseCSV(t).slice(1),out=[];
+rows.forEach(function(r){
+var n=(r[0]||"").trim();if(!n)return;
+var p=parseFloat(String(r[1]||"").replace(/[^\d.]/g,""))||0;
+var img=(r[2]||"").trim();if(!/^https?:\/\//.test(img))img="";
+out.push({n:n,price:p,img:img});
+});
+if(out.length){items=out;render()}
+}).catch(function(){});
+}
+</script>
+</body>
+</html>
